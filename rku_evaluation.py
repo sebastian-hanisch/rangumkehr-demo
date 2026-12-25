@@ -219,8 +219,11 @@ def verdict_sources(rows: list[dict]) -> tuple[str, str]:
     pair = [m for m in C.METHODS if C.METHOD_CLASS[m] == "Paarzählung"]
     keep = {m: _row(rows, op="zufall", method=m) for m in pair}
     parts = ", ".join(f"{C.METHOD_SHORT[m]} {de(100 * r['any_f'], 1)} % statt {de(100 * r['any'], 1)} %" for m, r in keep.items())
+    v_out = _row(rows, op="ausreisser_gut", method="prom_v")
     return "info", (f"Mit den Konstanten der alten Menge kippt bei Summe, TOPSIS und AHP nichts mehr (höchstens {de(100 * worst_frozen, 1)} % der Matrizen): Die Umkehr kommt aus den "
-                    f"Konstanten der Menge, nicht aus der Summenform. Bei den Paarzählungen bleibt sie (zufällige neue Alternative, eingefroren: {parts}); sie liegt im Verfahren selbst.")
+                    f"Konstanten der Menge, nicht aus der Summenform. Bei den Paarzählungen bleibt sie auch mit festen Konstanten (zufällige neue Alternative, eingefroren: {parts}). PROMETHEE gewöhnlich "
+                    f"und ELECTRE vergleichen nur größer oder kleiner, dort ändert das Einfrieren nichts; bei PROMETHEE V-Form hängt ein Teil an den Konstanten (Ausreißer: "
+                    f"{de(100 * v_out['any'], 1)} % frei, {de(100 * v_out['any_f'], 1)} % eingefroren).")
 
 
 def verdict_legitimacy(rows: list[dict]) -> tuple[str, str]:

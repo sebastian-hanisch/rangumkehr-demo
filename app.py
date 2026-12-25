@@ -103,7 +103,7 @@ with st.expander("So funktioniert die Umkehr", expanded=True):
 2. **Drei Ursachen:** *Konstanten der Menge* (Min-Max-Grenzen, Mittelwert und Standardabweichung, Vektornorm, Spaltensumme, Ideal), *Ränge* (die Perzentil-Summe ist Borda) und *Paarzählung*
    (PROMETHEE, ELECTRE). Mit **eingefrorenen** Konstanten der alten Menge verschwindet die erste Ursache: Was dann noch kippt, kommt aus dem Verfahren selbst.
 3. **Feste Referenz:** Die Nenn-Spannweite bewertet jede Alternative für sich; es kippt nie etwas.
-4. **Fehler oder nicht:** Ein Entscheider mit **festem Nutzen** (Annahme der Demo) ändert seine Ordnung nicht; jede Umkehr kippt dann ohne Grund. Ein Entscheider, der **relativ** zur vorhandenen Spannweite
+4. **Fehler oder nicht:** Ein Entscheider mit **festem Nutzen** (Annahme der Demo) ändert seine Ordnung nicht; keine Umkehr hat dann einen Grund in seinem Nutzen. Ein Entscheider, der **relativ** zur vorhandenen Spannweite
    bewertet, kippt selbst, wenn die Spannweite sich ändert: Für ihn ist die Umkehr der Min-Max-Summe richtig.
 5. **Auslöser:** Die Häufigkeit hängt am Auslöser. Eine dominierte Alternative lässt die Min-Max-Summe unberührt; ein Ausreißer in einem Kriterium kippt sie bei 20 alten Alternativen und 5 Kriterien in 88,5 % der Matrizen (mindestens ein Paar).
         """
@@ -197,12 +197,14 @@ if int(o.flipped.sum()) == 0:
         st.info(f"Bei diesem Auslöser kippt kein Paar ({klass}). Andere Auslöser (Ausreißer, Klon) können das ändern, Experiment 1 zeigt, wie oft.")
 else:
     cause = {"Konstanten der Menge": "den Konstanten der Menge", "Ränge": "den Rängen in der Menge", "Paarzählung": "der Paarzählung"}[klass]
+    if klass == "Paarzählung" and int(a.fixed.flipped.sum()) != int(a.free.flipped.sum()):
+        cause = "den Konstanten der Menge" if int(a.fixed.flipped.sum()) == 0 else "der Paarzählung und den Konstanten der Menge"
     st.warning(f"{int(o.flipped.sum())} Paare kippen; die Ursache liegt bei {cause}. "
-               + ("Mit eingefrorenen Konstanten bleiben " + str(int(a.fixed.flipped.sum())) + "." if klass != "Paarzählung" else "Auch mit eingefrorenen Konstanten bleiben "
+               + ("Mit eingefrorenen Konstanten bleiben " + str(int(a.fixed.flipped.sum())) + "." if klass != "Paarzählung" or int(a.fixed.flipped.sum()) == 0 else "Auch mit eingefrorenen Konstanten bleiben "
                   + str(int(a.fixed.flipped.sum())) + ": Das Verfahren zählt selbst gegen die anderen Alternativen."))
     if settings.decider == "fest":
-        st.caption(f"Der Entscheider hat einen festen Nutzen: {a.toward} der gekippten Paare führen zu seiner Ordnung hin, {a.away} von ihr weg. Im Mittel ist das Rauschen; ein Ausreißer "
-                   "verschlechtert die Ordnung bei der Min-Max-Summe und bei AHP ideal (Experiment 3), nicht bei allen Verfahren.")
+        st.caption(f"Der Entscheider hat einen festen Nutzen: {a.toward} der gekippten Paare führen zu seiner Ordnung hin, {a.away} von ihr weg. In den 200 festen Matrizen (20 alte Alternativen, 5 Kriterien) ändert sich Kendalls τ gegen ihn "
+                   "bei zufälliger, dominierter und Klon-Alternative im Mittel um höchstens 0,0035; ein Ausreißer verschlechtert es am stärksten bei der Min-Max-Summe (−0,018) und bei AHP ideal (−0,011).")
     else:
         st.caption(f"Der Entscheider bewertet relativ zur Menge und kippt selbst {int(a.decider_flipped.sum())} Paare; von den {int(o.flipped.sum())} gekippten Paaren des Verfahrens folgen "
                    f"{a.toward} seiner neuen Ordnung und {a.away} nicht.")
@@ -258,7 +260,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Zwei Entscheider: fest und relativ** | Der feste Entscheider ist so gebaut, dass jede Umkehr ein Kippen ohne Grund ist; der relative so, dass die Min-Max-Summe richtig ist. Echte Kontexteffekte (Lockvogel, Kompromiss) sind nicht modelliert. | – |
+| **Zwei Entscheider: fest und relativ** | Der feste Entscheider ändert seine Ordnung nie, keine Umkehr hat also einen Grund in seinem Nutzen (sie kann trotzdem zu seiner Ordnung hinführen); der relative ist so gebaut, dass die Min-Max-Summe richtig ist. Echte Kontexteffekte (Lockvogel, Kompromiss) sind nicht modelliert. | – |
 | **Eine neue Alternative je Lauf** | Folgen von Änderungen und kumulative Umkehr sind nicht gemessen; die Richtungsanteile bei wenigen gekippten Paaren sind unsicher. | – |
 | **Der Auslöser ist gesetzt** | Dominiert 5 % der Spannweite, Ausreißer 50 %: Die Matrix zeigt die Abhängigkeit vom Auslöser, nicht „die“ Umkehrquote. | – |
 | **AHP aus Rohwertverhältnissen** | Echte AHP-Urteile (Paarvergleichsmatrizen) haben eigene Quellen von Inkonsistenz; hier ist die Normierung der Prioritäten die isolierte Quelle. | AHP |
@@ -304,13 +306,13 @@ Es kippt nie ein Paar (Nenn-Spannweite, eingefrorene Konstanten bei Summe, TOPSI
 Grenzen eines Kriteriums so verschiebt, dass sich die wirksamen Gewichte $w_j / (\max_k x_{kj} - \min_k x_{kj})$ ungleich ändern; ob ein Paar wirklich kippt, hängt von den Werten ab.
 
 **Borda und Paarzählung.** Die Perzentil-Summe ist (bis auf Gleichstände) die gewichtete Borda-Zählung, und PROMETHEE mit der gewöhnlichen Funktion ist gleich ihr: Eine neue Alternative
-zwischen zwei alten in einem Kriterium ändert deren Rangdifferenz dort um 1 und damit die Gesamtwertung. Die Copeland-Zahl einer alten Alternative ändert sich um 1, wenn die neue Alternative sie übertrifft oder von ihr übertroffen wird.
+zwischen zwei alten in einem Kriterium ändert deren Rangdifferenz dort um 1 und damit die Gesamtwertung. Die Copeland-Zahl einer alten Alternative ändert sich um 1, wenn genau eines gilt: die neue Alternative übertrifft sie oder wird von ihr übertroffen.
 
 **Entscheider.** Fest: $u_i = \sum_j w_j g_{ij}$ (Güte), unabhängig von der Menge. Relativ: $u_i = \sum_j w_j\, n_{ij}$ mit der Min-Max-Normierung der aktuellen Menge, ändert sich mit ihr.
 Eine Rangumkehr des Verfahrens heißt *mitvollzogen*, wenn auch der Nutzen des Entscheiders das Paar umkehrt, *verpasst*, wenn nur der Entscheider es umkehrt.
 
-**Literatur:** Die Rangumkehr in der Mehrkriterien-Analyse wurde für AHP von Belton und Gear (1983) beschrieben; Titel und Fundstellen sind hier nicht im Original geprüft und deshalb
-nicht angegeben.
+**Literatur:** Nach dem Überblick von Aires, R. F. F., Ferreira, L. (2018): The rank reversal problem in multi-criteria decision making: a literature review. *Pesquisa Operacional* 38(2), 331–362,
+zeigten Belton und Gear (1983, *Omega* 11(3), 228–230) die Rangumkehr im AHP erstmals in der Literatur; das Original ist hier nicht gelesen.
         """
     )
 

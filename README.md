@@ -24,7 +24,7 @@ Alternative für sich gegen eine feste Referenz, kippt nie etwas. Die Kernfrage 
 - **Ob eine Umkehr ein Fehler ist, entscheidet der Entscheider.** Ein Entscheider, der per Definition wie die Min-Max-Summe der aktuellen Menge bewertet, wird von dieser vollständig nachvollzogen (75 von 75 Paare);
   die meisten anderen Verfahren kippen weit mehr Paare, als er es tut (176 bis 429 gegen 75), ELECTRE (35) und AHP ideal (52) weniger, die Nenn-Verfahren keines. Die feste Referenz kippt nichts
   und verpasst alle 75. Bei einem festen Nutzen verschlechtert der Ausreißer die Ordnung der Min-Max-Summe messbar (64 % der gekippten Paare weg vom Entscheider, Δτ −0,018, klein) und die von AHP ideal (65,4 % weg); bei den anderen
-  drei Auslösern ist die Richtung Rauschen.
+  drei Auslösern ändert sich Kendalls τ gegen ihn im Mittel um höchstens 0,0035.
 - **Ein „neuer Idealpunkt“ allein genügt nicht:** Eine Alternative, die in jedem Kriterium um denselben Anteil der Spannweite über allen liegt, kippt die Min-Max-Summe (und die Perzentil-Summe) nicht; entscheidend ist die
   ungleiche Änderung der Spannweiten.
 - **Entfernen ist Hinzufügen rückwärts:** dieselben Paare kippen; kein eigener Lauf.
@@ -47,7 +47,7 @@ Formeln im 📐-Expander der App.
 
 1. **Dieselbe Matrix, dieselbe neue Alternative, alle Verfahren:** Vergleiche zwischen Verfahren sind gepaart.
 2. **Zerlegung durch Einfrieren:** frei gegen eingefroren trennt die Konstanten der Menge vom Verfahren selbst.
-3. **Zwei Entscheider:** fester Nutzen (Annahme: jede Umkehr kippt ohne Grund) und relativer Nutzen (die Umkehr der Min-Max-Summe ist seine); Maß ist der Anteil der vom Entscheider mitvollzogenen
+3. **Zwei Entscheider:** fester Nutzen (er ändert seine Ordnung nie, keine Umkehr hat also einen Grund in ihm) und relativer Nutzen (die Umkehr der Min-Max-Summe ist seine); Maß ist der Anteil der vom Entscheider mitvollzogenen
    Rangumkehren.
 4. **Gegenproben:** feste Referenz (nie eine Umkehr), dominierte Alternative und Klon bei Min-Max-Summe und AHP ideal (nie eine Umkehr).
 
@@ -73,12 +73,12 @@ unter etwa 6 Punkten sind nicht belastbar und stehen nicht als Aussage.**
 ## Ehrliche Grenzen
 
 - **Der Auslöser prägt das Ergebnis.** Dominiert 5 %, Ausreißer 50 % sind Setzungen; die Matrix Verfahren × Auslöser zeigt die Abhängigkeit, nicht „die“ Umkehrquote.
-- **Zwei Entscheider.** Der feste ist so gebaut, dass jede Umkehr ein Kippen ohne Grund ist; der relative so, dass die Min-Max-Summe richtig ist. Echte Kontexteffekte des Menschen (Lockvogel,
+- **Zwei Entscheider.** Der feste ändert seine Ordnung nie, keine Umkehr hat also einen Grund in seinem Nutzen (sie kann trotzdem zu seiner Ordnung hinführen); der relative ist so gebaut, dass die Min-Max-Summe richtig ist. Echte Kontexteffekte des Menschen (Lockvogel,
   Kompromiss) sind nicht modelliert.
 - **AHP aus Rohwertverhältnissen.** Echte AHP-Urteile (Paarvergleichsmatrizen) haben eigene Quellen von Inkonsistenz; die Normierung der Prioritäten ist die isolierte Quelle.
 - **Eine Alternative je Lauf, 200 Matrizen.** Folgen von Änderungen und kumulative Umkehr sind nicht gemessen; Richtungsanteile bei wenigen gekippten Paaren sind unsicher.
 - **Die Nenn-Spannweite als feste Referenz** setzt voraus, dass die Grenzen des Merkmals bekannt sind; die Demo sagt nicht, wie man sie wählt. In der Rohwert-Welt ist sie per Definition richtig.
-- **Quellenangaben nur aus Hintergrundwissen:** Die Rangumkehr in AHP (Belton und Gear, 1983) ist hier nicht im Original geprüft.
+- **Literatur:** Nach dem Überblick von Aires und Ferreira (2018, *Pesquisa Operacional* 38(2), 331–362) zeigten Belton und Gear (1983, *Omega* 11(3), 228–230) die Rangumkehr im AHP erstmals in der Literatur; das Original ist hier nicht gelesen.
 
 ## Verifikation
 
